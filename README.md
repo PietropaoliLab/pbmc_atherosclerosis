@@ -54,8 +54,7 @@ Step 9 was added on 29 December 2026. On the same day all its scripts were run f
 
 ## Use of AI
 
-Claude Opus 5.6 (Anthropic) wrote and ran the code under the direction of the investigators. The authors reviewed the code and the results and take full responsibility for them.
-
+Claude Opus 5.6 (Anthropic) wrote the code under the direction of the investigators. 
 ## Contact
 
-Rita Del Pinto, rita.delpinto@univaq.it, and Davide Pietropaoli, davide.pietropaoli@univaq.it, University of L'Aquila
+Rita Del Pinto and Davide Pietropaoli, University of L'Aquila
