@@ -1,0 +1,4 @@
+# 07 - Malati contro sani a parita di numerosita, senza i geni con copie (paraloghi o pseudogeni) su X/Y: 300 permutazioni della placca entro sesso
+source("f.R"); PA <- fread("paraloghi.tsv",header=FALSE); GX <- fread("geniXY.tsv",header=FALSE,sep="\t",quote="",fill=TRUE); es <- unique(c(PA[V2!="",V2],sub("P[0-9]*[A-Z]?$","",GX[grepl("pseudogene",V2)&V1!="",V1]),GX[V1!="",V1])); X <- X[,!colnames(X)%in%es]; stopifnot(ncol(X)==14158)
+dr <- function(z,F,Mm) c(sample(which(z&y==1),F),sample(which(z&y==0),Mm)); au <- function(k) A(y[k],oof(X[k,],y[k],chip[k])); o <- do.call(rbind,par(20,function(i) c(malati=au(dr(pl==1,178,150)),sani=au(which(pl==0))))); d <- mean(o[,1])-mean(o[,2]); print(colMeans(o))
+z <- unlist(par(300,function(i) { q <- pl; for(s in 0:1) q[y==s] <- sample(pl[y==s]); au(dr(q==1,178,150))-au(which(q==0)) })); cat("differenza",d,"| nulle",quantile(z,c(.025,.5,.975)),"p",(1+sum(abs(z)>=abs(d)))/301,"\n")

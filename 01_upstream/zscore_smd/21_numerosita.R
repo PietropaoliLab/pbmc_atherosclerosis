@@ -1,0 +1,12 @@
+# 21 - Quante donne servono: potenza 80%, test t a due code, uno studio con F:M 1:1 (o 1:1.6 come nei malati attuali), effetto uguale in tutti
+set.seed(2026); suppressMessages(library(data.table)); options(width=170)
+pw <- function(nf,nm,d,a) { df <- nf+nm-2; nc <- d*sqrt(nf*nm/(nf+nm)); q <- qt(1-a/2,df); pt(q,df,ncp=nc,lower.tail=FALSE)+pt(-q,df,ncp=nc) }
+A <- readRDS("test.rds")$A[testato==TRUE&!cromosoma%in%c("X","Y")&!is.na(SMD)]; ng <- c(malati=18918,controlli=18915)
+fa <- function(p1) .05*p1*.8/((1-p1)*.95)   # soglia p che da FDR 5% con potenza 80% se una quota p1 dei geni differisce
+al <- c("una via o gene scelto prima (p<0.05)"=.05,"50 vie Hallmark (Bonferroni)"=.05/50,"tutti i geni, FDR 5%, 5% dei geni diversi"=fa(.05),"tutti i geni, FDR 5%, 1% dei geni diversi"=fa(.01),"tutti i geni, Bonferroni"=.05/18918); print(signif(al,3))
+nn <- function(d,a,r) { n <- 3; while(suppressWarnings(pw(n,ceiling(r*n),d,a))<.8) n <- n+1; n }
+T1 <- rbindlist(lapply(names(al),function(k) data.table(domanda=k,SMD=c(.2,.3,.5,.8,1),donne_1a1=sapply(c(.2,.3,.5,.8,1),nn,a=al[[k]],r=1),donne_1a1.6=sapply(c(.2,.3,.5,.8,1),nn,a=al[[k]],r=36/22)))); print(dcast(T1,domanda~SMD,value.var="donne_1a1")); print(dcast(T1,domanda~SMD,value.var="donne_1a1.6"))
+cat("\nsituazione attuale (common effect, 4 studi)\n"); I <- unique(A[,.(insieme,studio,cc)])[,.(se=sqrt(1/sum(1/cc))),by=insieme]; for(i in 1:2) { se <- I$se[i]; cat(I$insieme[i],"SE",round(se,3),"| SMD minima rilevabile:",paste(names(al),round((qnorm(1-al/2)+qnorm(.8))*se,2),collapse="; "),"\n potenza per SMD .2 .5 .8 a p<.05:",round(pnorm(c(.2,.5,.8)/se-1.96)+pnorm(-c(.2,.5,.8)/se-1.96),2),"| a FDR (1%):",signif(pnorm(c(.2,.5,.8)/se-qnorm(1-al[4]/2)),2),"\n") }
+cat("\nverifica con simulazione\n"); for(k in c(1,4)) for(d in c(.5,.8)) { n <- T1[domanda==names(al)[k]&SMD==d,donne_1a1]; p <- replicate(20000,t.test(rnorm(n,d),rnorm(n),var.equal=TRUE)$p.value); cat(names(al)[k],"SMD",d,"n",n,"potenza simulata",mean(p<al[k]),"\n") }
+fd <- replicate(10,{ n <- T1[domanda==names(al)[4]&SMD==.5,donne_1a1]; m <- 18918; h <- seq_len(m)<=.01*m; t <- rt(m,2*n-2,ncp=ifelse(h,.5*sqrt(n/2),0)); s <- p.adjust(2*pt(-abs(t),2*n-2),"BH")<.05; c(mean(s[h]),sum(s&!h)/max(1,sum(s))) }); cat("simulazione genoma, SMD .5, 1% geni diversi: potenza media",round(mean(fd[1,]),3),"FDR reale",round(mean(fd[2,]),3),"\n")
+writexl::write_xlsx(list(Donne_necessarie=T1),"../PBMC_numerosita_necessaria.xlsx")

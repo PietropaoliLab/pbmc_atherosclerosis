@@ -1,0 +1,4 @@
+# 03 - Malati contro sani a parita di numerosita: 20 estrazioni e 500 permutazioni della placca entro sesso; modello solo-MESA verso ImmVar
+source("f.R"); h <- which(pl==0); dr <- function(z,F,Mm) c(sample(which(z&y==1),F),sample(which(z&y==0),Mm)); au <- function(k) A(y[k],oof(X[k,],y[k],chip[k]))
+o <- par(20,function(i) c(malati=au(dr(pl==1,178,150)),sani=au(h))); o <- do.call(rbind,o); d <- mean(o[,1])-mean(o[,2]); print(summary(o)); cat("differenza",d,"\n"); fwrite(o,"03_estrazioni.csv")
+n <- as.integer(commandArgs(TRUE)[1]); z <- unlist(par(n,function(i) { q <- pl; for(s in 0:1) q[y==s] <- sample(pl[y==s]); au(dr(q==1,178,150))-au(which(q==0)) })); cat("permutazioni",n,"differenze nulle",quantile(z,c(.025,.5,.975)),"p",(1+sum(abs(z)>=abs(d)))/(n+1),"\n"); saveRDS(list(o=o,z=z,d=d),"03.rds")
